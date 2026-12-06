@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
-import { DemoVideo } from "@/components/dashboard/demo-video";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
@@ -29,8 +28,6 @@ export default function DashboardPage(props: PageProps<"/">) {
           </>
         }
       />
-
-      <DemoVideo />
 
       <Suspense
         fallback={

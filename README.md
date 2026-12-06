@@ -23,7 +23,7 @@ A personal research tool for Indian IPOs and NSE stocks.
 > evidence, not buy or sell calls.
 
 **Demo:** [watch the walkthrough](frontend/public/demo.mp4). The running app
-also shows it on the dashboard, under "Watch the demo".
+also has it on the Demo page (`/demo`).
 
 ## Quick start
 

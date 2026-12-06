@@ -35,12 +35,13 @@ Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typegen`
 
 | Route | Shows |
 | --- | --- |
-| `/` | IPO dashboard: demo video, search, board, GMP, status and research filters (all in the URL), sortable table, cards on phones. |
+| `/` | IPO dashboard: search, board, GMP, status and research filters (all in the URL), sortable table, cards on phones. |
 | `/ipos/[id]` | **Overview** (GMP chart, issue details, sources, rule-based analysis) and **AI research** (run, live progress, H1–H5, disputes, cited evidence). |
 | `/stocks` | NSE stock screener. **Top picks** (stocks passing the most presets, AI verdict, "Run AI research" and "Research top 5"), preset cards with "Customize this preset", **My screens** (saved in this browser), custom conditions (`f=roce>=15` in the URL), sector, search, sortable ratio table. |
 | `/stocks/[symbol]` | Key ratios, weekly price chart, quarterly and annual results, industry peers, AI research, links to Screener.in / TradingView / NSE. |
 | `/reports` | Generated PDFs. |
 | `/chat` | Streaming grounded chat. |
+| `/demo` | The demo video (`public/demo.mp4`). |
 | `/subscription` | Unsubscribe target for email links. |
 
 Research cards show the top 3 points per perspective; the rest and the
@@ -73,7 +74,9 @@ app additions.
   system until you pick Light or Dark from the header toggle.
 - **Charts:** charts use shadcn's `ChartContainer` around Recharts. Set
   colours in the chart `config` and reference them as `var(--color-<key>)`.
-- **Static files:** `public/` holds `demo.mp4`, served at `/demo.mp4`.
+- **Static files:** `public/` holds `demo.mp4`, served at `/demo.mp4`. The
+  `/demo` page plays it with the browser's own player inside a shadcn Card
+  (shadcn/ui has no video player).
 
 ## Structure
 
