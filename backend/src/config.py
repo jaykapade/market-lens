@@ -1,4 +1,4 @@
-"""Central configuration for the IPO Checker.
+"""Central configuration for the Market Lens.
 
 Everything has a safe default so the project works without a ``.env`` file.
 Values can be overridden with environment variables (or a ``.env`` file when
@@ -209,7 +209,7 @@ SMTP_USER = _env("SMTP_USER", "")
 SMTP_PASSWORD = _env("SMTP_PASSWORD", "")
 EMAIL_FROM = _env("EMAIL_FROM", SMTP_USER)
 EMAIL_TO = _env("EMAIL_TO", "")
-EMAIL_SUBJECT_PREFIX = _env("EMAIL_SUBJECT_PREFIX", "[IPO Checker]")
+EMAIL_SUBJECT_PREFIX = _env("EMAIL_SUBJECT_PREFIX", "[Market Lens]")
 # Public frontend URL for the confirm/unsubscribe links in subscriber emails.
 SITE_URL = _env("SITE_URL", "http://localhost:3000").rstrip("/")
 DIGEST_RESEARCH = _env_bool("DIGEST_RESEARCH", False)

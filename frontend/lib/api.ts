@@ -1,5 +1,5 @@
 /**
- * Small read-only client for the IPO Checker FastAPI service.
+ * Small read-only client for the Market Lens FastAPI service.
  *
  * Requests run in Server Components unless noted. Next.js does not cache
  * `fetch` by default, so pages always render the current shortlist. Callers
@@ -54,7 +54,7 @@ export async function apiFetch<T>(
     });
   } catch (error) {
     throw new ApiError(
-      `Could not reach the IPO Checker API at ${API_BASE_URL}.`,
+      `Could not reach the Market Lens API at ${API_BASE_URL}.`,
       0,
       path,
       { cause: error },

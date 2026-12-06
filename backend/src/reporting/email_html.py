@@ -228,7 +228,7 @@ def build_html_summary(
     )
     if unsubscribe_url:
         footer += (
-            "<br>You get this because you subscribed on IPO Checker. "
+            "<br>You get this because you subscribed on Market Lens. "
             f'<a href="{_e(unsubscribe_url)}" style="color:{_LINK};">Unsubscribe</a>'
         )
     return page("Daily IPO report", preheader=preheader, header=header, rows=cards, footer=footer)

@@ -98,7 +98,7 @@ def test_build_message_includes_prefix_and_attachment(tmp_path):
         attachments=[attachment],
     )
 
-    assert message["Subject"] == "[IPO Checker] Daily report"
+    assert message["Subject"] == "[Market Lens] Daily report"
     assert message["From"] == "from@example.com"
     assert message["To"] == "to@example.com, second@example.com"
 
@@ -149,7 +149,7 @@ def test_send_email_dry_run_does_not_connect(tmp_path):
 
     assert result.dry_run is True
     assert result.sent is False
-    assert result.subject == "[IPO Checker] Daily report"
+    assert result.subject == "[Market Lens] Daily report"
     assert result.recipients == ("to@example.com",)
     assert result.attachments == (str(attachment),)
 

@@ -1,4 +1,4 @@
-"""Command-line entry point for the IPO Checker pipeline.
+"""Command-line entry point for the Market Lens pipeline.
 
 Examples::
 

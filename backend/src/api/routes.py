@@ -1,4 +1,4 @@
-"""HTTP routes for the IPO Checker API."""
+"""HTTP routes for the Market Lens API."""
 
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def _report_info(path: Path) -> ReportInfo:
 @router.get("", tags=["meta"])
 def api_index() -> dict[str, str]:
     return {
-        "name": "IPO Checker API",
+        "name": "Market Lens API",
         "docs": "/docs",
         "health": "/api/health",
     }

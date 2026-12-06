@@ -1,1 +1,1 @@
-"""IPO Checker backend source package."""
+"""Market Lens backend source package."""

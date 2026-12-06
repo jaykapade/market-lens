@@ -25,7 +25,7 @@ export default function AppError({
       </h1>
       <p className="max-w-md text-sm leading-6 text-muted-foreground">
         An unexpected error occurred. Retry the request; if it keeps failing,
-        check that the IPO Checker API is running and reachable.
+        check that the Market Lens API is running and reachable.
       </p>
       {error.digest ? (
         <p className="font-mono text-xs text-muted-foreground">

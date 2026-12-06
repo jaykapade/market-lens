@@ -100,7 +100,7 @@ def build_text_summary(
 
     moment = (generated_at or datetime.now(IST)).astimezone(IST)
     lines = [
-        "IPO Checker analysis",
+        "Market Lens analysis",
         f"Generated: {moment.strftime('%d %b %Y, %H:%M IST')}",
         (
             f"Filter: latest GMP >= {min_gmp_percent:g}%"

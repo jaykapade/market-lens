@@ -58,7 +58,7 @@ export function SiteNav() {
         </SheetTrigger>
         <SheetContent side="left" className="w-64">
           <SheetHeader>
-            <SheetTitle>IPO Checker</SheetTitle>
+            <SheetTitle>Market Lens</SheetTitle>
           </SheetHeader>
           <nav aria-label="Main" className="flex flex-col gap-1 px-4">
             <NavItems pathname={pathname} vertical onNavigate={() => setOpen(false)} />

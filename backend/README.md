@@ -1,8 +1,14 @@
-# IPO Checker — backend
+# Market Lens — backend
 
-Python service: scrapers → SQLite → rule-based screen and score → PDF/email,
-plus optional AI research. Everything that decides (filters, numbers, scores)
-is deterministic; AI only reads, explains and researches.
+Python service with two pipelines:
+
+- **IPOs:** scrapers → SQLite → rule-based screen and score → PDF/email.
+- **Stocks:** NSE list → Yahoo statements → our own ratios → preset screens
+  → top picks → email.
+
+Optional AI research works for both. Everything that decides (filters,
+numbers, scores, picks) is deterministic; AI only reads, explains and
+researches.
 
 ## Setup
 
@@ -28,11 +34,18 @@ uv run python -m src.main run --research --email  # scrape → analyse → resea
 uv run python -m src.main research <id> | --all-open
 uv run python -m src.main notify [--dry-run]      # daily digest to subscribers
 uv run python -m src.main serve                   # http://127.0.0.1:8000 (docs at /docs)
+```
+
+Stock screener commands (the `make stocks-*` targets wrap them; see
+[docs/stock-screener.md](../docs/stock-screener.md)):
+
+```bash
 uv run python -m src.main stocks universe         # import the NSE list (EQ + BE)
 uv run python -m src.main stocks refresh [--limit 100] [--symbols TCS INFY] [--max-age 0] [--recompute]
+uv run python -m src.main stocks prices           # bulk-update every price (minutes)
 uv run python -m src.main stocks screener [--limit 20] [--symbols TCS]   # Screener.in shortlist (personal, SCREENER_ENABLED)
-uv run python -m src.main stocks research --symbols TCS [--no-web]       # AI research: our numbers first, web for gaps
-uv run python -m src.main stocks run --email [--research] [--dry-run]    # refresh -> picks -> AI -> email to EMAIL_TO only
+uv run python -m src.main stocks research [--symbols TCS] [--limit 3] [--no-web]   # AI research; default: top of the shortlist
+uv run python -m src.main stocks run --email [--research] [--dry-run] [--no-refresh]   # refresh -> picks -> AI -> email to EMAIL_TO only
 uv run python -m src.main stocks screen --preset quality --where "pe<=25"
 ```
 
@@ -107,20 +120,24 @@ footer (sent to their verified Google address). `notify` emails open IPOs and
 latest GMP; `notify --research` (or `DIGEST_RESEARCH=true`) sends the full
 research report instead. Every email has an unsubscribe link to `SITE_URL`.
 
-**Task Scheduler:** `scripts/scheduled-run.ps1` runs report + digest and logs
-to `logs/`. Flags: `-DryRun`, `-NoResearch`, `-NoNotify`.
+**Daily schedule:** run the report, then the subscriber digest. Try it by
+hand first with `make ipo-run RESEARCH=1 DRY=1` and `make ipo-notify DRY=1`.
+To run it every day with Windows Task Scheduler, run this in PowerShell from
+`backend/`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\scheduled-run.ps1 -DryRun
-
-$script = (Resolve-Path scripts\scheduled-run.ps1).Path
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`""
+$uv = (Get-Command uv).Source
+$backend = (Get-Location).Path
+$report = New-ScheduledTaskAction -Execute $uv -Argument 'run python -m src.main run --research --email' -WorkingDirectory $backend
+$digest = New-ScheduledTaskAction -Execute $uv -Argument 'run python -m src.main notify' -WorkingDirectory $backend
 $trigger = New-ScheduledTaskTrigger -Daily -At 18:30
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-Register-ScheduledTask -TaskName 'IPO Checker daily' -Action $action -Trigger $trigger -Settings $settings
+Register-ScheduledTask -TaskName 'Market Lens daily' -Action $report, $digest -Trigger $trigger -Settings $settings
 ```
 
-Register it as your own user (not SYSTEM) so `claude-code` finds your login.
+The actions run one after another. Register it as your own user (not SYSTEM)
+so `claude-code` finds your login. Task Scheduler keeps no output; check the
+task's "Last Run Result" or the emails you receive.
 
 ## Stock screener (`src/stocks/`)
 
@@ -150,7 +167,16 @@ root: `make stocks-setup`, then `make stocks-screen PRESET=quality`.
 - **Screens** (`screen.py`): filters are strings like `roce>=15`; a missing
   value fails. `pe_vs_sector` = P/E ÷ median P/E of the industry (sector if
   the industry has under 5 priced peers). Presets: quality, value, growth,
-  garp, dividend, debt_free, momentum.
+  garp, dividend, debt_free, momentum, plus cash_quality (personal, needs
+  Screener.in fields).
+- **Shortlist / top picks** (`digest.py`): stocks ranked by how many presets
+  they pass, ties broken by market cap. It feeds the `/stocks` "Top picks"
+  section, `stocks research` and the stock email, so AI only runs on a handful
+  of stocks.
+- **AI research** (`research.py`): the same four perspectives, verifier and
+  verdict as IPO research, fed our numbers first, with web search only for
+  gaps. Verdicts are Strong / Watch / Avoid, never buy or sell. Runs go one at
+  a time.
 - Yahoo's Indian fundamentals have gaps and occasional errors (e.g. inflated
   bank equity); cross-check before acting.
 - **Screener.in shortlist** (`screener.py`, off by default): shareholding,
@@ -180,6 +206,7 @@ root: `make stocks-setup`, then `make stocks-screen PRESET=quality`.
 | POST* | `/api/subscribers/unsubscribe` | Unsubscribe by email-link token |
 | GET | `/api/stocks` | `preset`, `f` (repeatable, e.g. `roce>=15`), `q`, `sector`, `sort`, `order`, `limit`, `offset` |
 | GET | `/api/stocks/meta` | Fields, presets, sectors, data coverage |
+| GET | `/api/stocks/picks` | Top picks (`limit`, default 10): shortlist rank, presets passed, latest AI verdict |
 | GET | `/api/stocks/{symbol}` | Ratios, annual + quarterly results, weekly prices, peers |
 | GET / POST* | `/api/stocks/{symbol}/research` | Latest stock research / queue a run (`202`) |
 
@@ -191,7 +218,11 @@ Sources: InvestorGain and IPO Watch JSON APIs (open IPOs only), plus the web
 for AI research. Tables (migrations in `src/database/migrations.py`): `ipos`,
 `gmp_history` (one row per IPO/source/day), `ipo_sources`, `scrape_runs`,
 `analysis_reports`, `research_runs`, `ai_outputs`, `subscribers`, `stocks`,
-`stock_metrics` (raw + derived JSON per stock and source), `stock_research_runs`, `stock_ai_outputs`, `schema_migrations`.
+`stock_metrics` (raw + derived JSON per stock and source),
+`stock_research_runs`, `stock_ai_outputs`, `schema_migrations`.
+
+Stock data also comes from NSE's public equity list, Yahoo Finance and,
+optionally, Screener.in (personal use only).
 
 ## Known issues
 
@@ -204,3 +235,5 @@ for AI research. Tables (migrations in `src/database/migrations.py`): `ipos`,
 - Web research works only on `claude-code`, not the `anthropic` API provider.
 - No email delivery log or retry; two runs in a day send twice.
 - Any Google account can sign in and spend AI quota.
+- `/api/stocks/picks` re-runs every preset for each pick; fine for hundreds
+  of stocks, slower with the full ~2,600.

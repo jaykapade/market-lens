@@ -483,7 +483,7 @@ def generate_report(
     analyses: list[IPOAnalysis],
     *,
     output_path: str | Path | None = None,
-    title: str = "IPO Checker Report",
+    title: str = "Market Lens Report",
     min_gmp_percent: float | None = None,
     include_upcoming: bool = False,
     generated_at: datetime | None = None,
@@ -568,7 +568,7 @@ def generate_report(
         topMargin=18 * mm,
         bottomMargin=18 * mm,
         title=title,
-        author="IPO Checker",
+        author="Market Lens",
     )
     decorate = _page_decorator(title, moment)
     document.build(story, onFirstPage=decorate, onLaterPages=decorate)

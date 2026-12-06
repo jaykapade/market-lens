@@ -19,12 +19,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "IPO Checker",
-    template: "%s · IPO Checker",
+    default: "Market Lens",
+    template: "%s · Market Lens",
   },
   description:
     "Indian IPO shortlist, grey-market premium history and transparent, rule-based analysis.",
-  applicationName: "IPO Checker",
+  applicationName: "Market Lens",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

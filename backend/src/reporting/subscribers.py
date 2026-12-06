@@ -107,7 +107,7 @@ def build_digest(
         "highest GMP first</div>",
         rows=rows,
         footer=(
-            "You get this because you subscribed on IPO Checker. "
+            "You get this because you subscribed on Market Lens. "
             f'<a href="{_e(unsubscribe_url)}" style="color:{_LINK};">Unsubscribe</a>'
         ),
     )

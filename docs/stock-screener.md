@@ -1,7 +1,7 @@
 # Stock Screener
 
 A Screener.in / Tickertape-style screener for every NSE-listed stock. It lives
-next to the IPO checker and shares its database, API server and frontend. It is
+next to the IPO tracker and shares its database, API server and frontend. It is
 a research aid, not investment advice.
 
 **Design rule.** Our own code computes every ratio from reported statements.
@@ -386,7 +386,7 @@ curl -H "X-API-Token: $API_TOKEN" -H "X-Personal-Data: 1" "http://127.0.0.1:8000
 ## 11. Database
 
 Migration 9 (`src/database/migrations.py`) adds two tables to the same SQLite
-file the IPO checker uses (`IPO_DB_PATH`).
+file the IPO tracker uses (`IPO_DB_PATH`).
 
 **`stocks`**: one row per NSE symbol.
 
@@ -579,7 +579,7 @@ $backend = (Get-Location).Path
 $action = New-ScheduledTaskAction -Execute $uv -Argument 'run python -m src.main stocks refresh' -WorkingDirectory $backend
 $trigger = New-ScheduledTaskTrigger -Daily -At 01:00
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 4)
-Register-ScheduledTask -TaskName 'IPO Checker stocks refresh' -Action $action -Trigger $trigger -Settings $settings
+Register-ScheduledTask -TaskName 'Market Lens stocks refresh' -Action $action -Trigger $trigger -Settings $settings
 ```
 
 Run `make stocks-universe` about once a week to pick up new listings. It is
@@ -669,5 +669,5 @@ The checklist is in `docs/tasks.md`.
   explanation and a confidence level.
 - **Phase 3:** broker CSV import (Zerodha, Groww, Upstox), with a suggestion
   to add, hold, trim or exit each holding, plus concentration checks.
-- **Phase 4:** AI research is done (§14). A stocks section in the daily email
-  is still open.
+- **Phase 4:** done. AI research (§14), the Top picks section on `/stocks`,
+  and the stock picks email (`make stocks-run`, sent to `EMAIL_TO` only).

@@ -136,7 +136,7 @@ def _latest_recorded_at(rows: list[dict[str, Any]]) -> str | None:
 CHAT_PROMPT_VERSION = "chat-v1"
 
 _CHAT_SYSTEM_PROMPT = (
-    "You are the IPO Checker assistant. Answer the user's question using "
+    "You are the Market Lens assistant. Answer the user's question using "
     "ONLY the JSON context supplied in the user message.\n"
     "- Never invent or estimate numbers; if a value is null or absent, say "
     "it is not disclosed.\n"

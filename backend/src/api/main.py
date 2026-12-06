@@ -1,4 +1,4 @@
-"""FastAPI application factory for the IPO Checker.
+"""FastAPI application factory for the Market Lens.
 
 Run it with::
 
@@ -58,7 +58,7 @@ def create_app(
     """Build an app with optional per-instance paths (used by tests)."""
 
     app = FastAPI(
-        title="IPO Checker API",
+        title="Market Lens API",
         version="0.1.0",
         description=(
             "Read-only access to scraped IPOs, deterministic analysis and "

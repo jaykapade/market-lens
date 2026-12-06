@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
               IC
             </span>
-            <span className="text-sm font-semibold tracking-tight">IPO Checker</span>
+            <span className="text-sm font-semibold tracking-tight">Market Lens</span>
           </Link>
           <Suspense fallback={<SiteNavFallback />}>
             <SiteNav />

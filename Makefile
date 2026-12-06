@@ -1,4 +1,4 @@
-# IPO Checker shortcuts. Run `make help` for the list.
+# Market Lens shortcuts. Run `make help` for the list.
 # Recipes only use `cd dir && command`, so they work from cmd, PowerShell and Git Bash.
 
 # Backend CLI entry point.
@@ -14,7 +14,7 @@ STOCK_REFRESH = $(if $(SYMBOLS),--symbols $(SYMBOLS)) $(if $(LIMIT),--limit $(LI
 STOCK_SCREEN = $(if $(PRESET),--preset $(PRESET)) $(foreach w,$(WHERE),--where "$(w)") 	$(if $(SORT),--sort $(SORT)) $(if $(ORDER),--order $(ORDER)) $(if $(LIMIT),--limit $(LIMIT))
 
 .PHONY: help install dev api web ipo-scrape ipo-analyze ipo-report ipo-run ipo-research ipo-research-all \
-	ipo-notify ipo-schedule stocks-run stocks-universe stocks-refresh stocks-prices stocks-screener stocks-research stocks-recompute stocks-screen 	stocks-setup stocks-presets test lint typecheck build check
+	ipo-notify stocks-run stocks-universe stocks-refresh stocks-prices stocks-screener stocks-research stocks-recompute stocks-screen 	stocks-setup stocks-presets test lint typecheck build check
 
 # Print this list of shortcuts.
 help:
@@ -23,7 +23,6 @@ help:
 	@echo IPOs:     make ipo-run (scrape to email), make ipo-scrape, make ipo-analyze, make ipo-report
 	@echo IPO AI:   make ipo-research ID=3, make ipo-research-all
 	@echo Subs:     make ipo-notify (digest; with RESEARCH=1 the full report + PDF)
-	@echo Daily:    make ipo-schedule (the scheduled IPO job)
 	@echo Stocks:   make stocks-run (refresh, picks, email you; RESEARCH=1 adds AI, DRY=1 sends nothing, NOREFRESH=1)
 	@echo           make stocks-setup (first run), make stocks-universe, make stocks-refresh, make stocks-prices,
 	@echo           make stocks-screener (Screener.in shortlist, personal, needs SCREENER_ENABLED=true)
@@ -77,10 +76,6 @@ ipo-research-all:
 # Email the daily digest to subscribers (RESEARCH=1 sends the full report + PDF).
 ipo-notify:
 	$(CLI) notify $(FLAGS)
-
-# Run the daily scheduled job by hand: run --research --email, then notify (DRY=1 sends nothing).
-ipo-schedule:
-	cd backend && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/scheduled-run.ps1 $(if $(DRY),-DryRun)
 
 # Daily stock job: statements for up to 400 stale stocks, every price in bulk, then the best
 # picks emailed to EMAIL_TO only (about 20-25 minutes plus AI research).

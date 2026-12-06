@@ -77,7 +77,7 @@ function ChatMessage({ message }: { message: ChatMessage }) {
     >
       <div className="flex flex-col gap-1.5">
         <span className={`text-xs text-muted-foreground ${isUser ? "text-right" : ""}`}>
-          {isUser ? "You" : "IPO Checker"}
+          {isUser ? "You" : "Market Lens"}
         </span>
         <div className={`max-w-[85%] ${
           isUser
@@ -114,7 +114,7 @@ function StreamPlaceholder() {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs text-muted-foreground">
-        IPO Checker
+        Market Lens
       </span>
       <div className="w-3/4 rounded-2xl rounded-tl-sm bg-muted p-3">
         <Skeleton className="h-4 w-1/2 mb-2" />

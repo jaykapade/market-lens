@@ -40,7 +40,7 @@ class EmailSettings:
     use_tls: bool = True
     sender: str = ""
     recipients: tuple[str, ...] = ()
-    subject_prefix: str = "[IPO Checker]"
+    subject_prefix: str = "[Market Lens]"
 
     @classmethod
     def from_config(cls) -> EmailSettings:
