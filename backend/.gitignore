@@ -35,6 +35,8 @@ ENV/
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+# Screener.in Excel exports: personal use only, never commit or share
+data/screener/
 *.db
 *.sqlite
 *.sqlite3

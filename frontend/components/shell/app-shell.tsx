@@ -4,32 +4,26 @@ import { Suspense } from "react";
 import { AiStatus } from "@/components/shell/ai-status";
 import { SiteNav, SiteNavFallback } from "@/components/shell/site-nav";
 import { DailyEmail } from "@/components/shell/daily-email";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { UserMenu } from "@/components/shell/user-menu";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
               IC
             </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight">
-                IPO Checker
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                Indian IPO research
-              </span>
-            </span>
+            <span className="text-sm font-semibold tracking-tight">IPO Checker</span>
           </Link>
-
-          <div className="flex items-center gap-3">
+          <Suspense fallback={<SiteNavFallback />}>
+            <SiteNav />
+          </Suspense>
+          <div className="ml-auto flex items-center gap-2">
             <AiStatus />
-            <Suspense fallback={<SiteNavFallback />}>
-              <SiteNav />
-            </Suspense>
+            <ThemeToggle />
             <Suspense fallback={null}>
               <UserMenu />
             </Suspense>
@@ -41,9 +35,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border/80">
+      <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-xs leading-5 text-muted-foreground sm:px-6">
-          <div className="mb-3 border-b border-border/80 pb-5">
+          <div className="mb-3 border-b pb-5">
             <Suspense fallback={null}>
               <DailyEmail />
             </Suspense>

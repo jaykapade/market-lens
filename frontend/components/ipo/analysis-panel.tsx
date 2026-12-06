@@ -1,5 +1,6 @@
-import { Badge, checklistTone, verdictTone } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { checklistTone, verdictTone } from "@/lib/tones";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardAction } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import type { IPOAnalysis } from "@/lib/types";
 
@@ -12,7 +13,7 @@ function BulletList({
 }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h3 className="text-sm font-medium">
         {title}
       </h3>
       {items.length > 0 ? (
@@ -37,10 +38,10 @@ export function AnalysisPanel({ analysis }: { analysis: IPOAnalysis | null }) {
   if (!analysis) {
     return (
       <Card>
-        <CardHeader
-          title="Analysis"
-          description="Deterministic score, checklist and narrative"
-        />
+        <CardHeader>
+          <CardTitle>Analysis</CardTitle>
+          <CardDescription>Deterministic score, checklist and narrative</CardDescription>
+        </CardHeader>
         <CardContent>
           <p className="text-sm leading-6 text-muted-foreground">
             No analysis has been stored for this IPO yet. Run{" "}
@@ -57,22 +58,22 @@ export function AnalysisPanel({ analysis }: { analysis: IPOAnalysis | null }) {
 
   return (
     <Card>
-      <CardHeader
-        title="Latest analysis"
-        description={`Generated ${formatDateTime(analysis.generated_at)} · transparent weighted score, no black box`}
-        actions={
+      <CardHeader>
+        <CardTitle>Latest analysis</CardTitle>
+        <CardDescription>{`Generated ${formatDateTime(analysis.generated_at)} · transparent weighted score, no black box`}</CardDescription>
+        <CardAction className="flex gap-2">{
           <>
-            <Badge tone={verdictTone(analysis.verdict)}>
+            <Badge variant={verdictTone(analysis.verdict)}>
               {analysis.verdict}
             </Badge>
-            <Badge tone="primary">{analysis.score.toFixed(1)} / 100</Badge>
+            <Badge variant="outline">{analysis.score.toFixed(1)} / 100</Badge>
           </>
-        }
-      />
+        }</CardAction>
+      </CardHeader>
 
       <CardContent className="space-y-6">
         <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-sm font-medium">
             Score breakdown
           </h3>
           <div className="mt-3 space-y-3">
@@ -105,10 +106,10 @@ export function AnalysisPanel({ analysis }: { analysis: IPOAnalysis | null }) {
         </section>
 
         <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-sm font-medium">
             Checklist
           </h3>
-          <div className="mt-2 divide-y divide-border">
+          <div className="mt-2 divide-y">
             {analysis.checklist.map((item) => (
               <div
                 key={item.key}
@@ -120,7 +121,7 @@ export function AnalysisPanel({ analysis }: { analysis: IPOAnalysis | null }) {
                     {item.detail}
                   </p>
                 </div>
-                <Badge tone={checklistTone(item.status)}>
+                <Badge variant={checklistTone(item.status)}>
                   {item.status.toUpperCase()}
                 </Badge>
               </div>

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { Check } from "lucide-react";
 import { Suspense } from "react";
 
 import { currentEmail } from "@/auth";
 import { Chat } from "@/components/chat/chat";
 import { SignInButton } from "@/components/shell/user-menu";
 import { PageHeader } from "@/components/shell/page-header";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { api } from "@/lib/api";
 
 const GROUNDING = [
@@ -58,11 +59,11 @@ export default function ChatPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <Card>
-            <CardHeader
-              title="Conversation"
-              description="Streamed, grounded answers."
-            />
-            <CardContent className="p-0 pt-4">
+            <CardHeader>
+              <CardTitle>Conversation</CardTitle>
+              <CardDescription>Streamed, grounded answers.</CardDescription>
+            </CardHeader>
+            <CardContent className="px-0">
               <Suspense fallback={null}>
                 <ChatWithSuggestions />
               </Suspense>
@@ -72,14 +73,14 @@ export default function ChatPage() {
 
         <div className="space-y-6 lg:col-span-4">
           <Card>
-            <CardHeader title="How it stays grounded" />
+            <CardHeader>
+              <CardTitle>How it stays grounded</CardTitle>
+            </CardHeader>
             <CardContent>
               <ul className="space-y-2.5 text-sm leading-6">
                 {GROUNDING.map((item) => (
                   <li key={item} className="flex gap-2">
-                    <span aria-hidden="true" className="text-primary">
-                      ✓
-                    </span>
+                    <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -88,7 +89,9 @@ export default function ChatPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Want deeper research?" />
+            <CardHeader>
+              <CardTitle>Want deeper research?</CardTitle>
+            </CardHeader>
             <CardContent>
               <p className="text-sm leading-6 text-muted-foreground">
                 Chat answers from stored data only. For cited web research,

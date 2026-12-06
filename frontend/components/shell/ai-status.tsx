@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { API_BASE_URL } from "@/lib/api";
 import type { AIHealth, HealthResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -54,7 +56,7 @@ export function AiStatus() {
   let title = "Checking the backend's AI status";
 
   if (state.kind === "offline") {
-    dot = "bg-danger";
+    dot = "bg-destructive";
     label = "API offline";
     title = `Backend not reachable at ${API_BASE_URL}`;
   } else if (state.kind === "ready") {
@@ -74,12 +76,14 @@ export function AiStatus() {
   }
 
   return (
-    <span
-      title={title}
-      className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground sm:inline-flex"
-    >
-      <span aria-hidden="true" className={cn("size-2 rounded-full", dot)} />
-      {label}
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" className="hidden h-6 gap-1.5 px-2.5 text-muted-foreground sm:inline-flex">
+          <span aria-hidden="true" className={cn("size-2 rounded-full", dot)} />
+          {label}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs whitespace-pre-line">{title}</TooltipContent>
+    </Tooltip>
   );
 }

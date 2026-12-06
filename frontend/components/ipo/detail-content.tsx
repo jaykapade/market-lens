@@ -1,3 +1,4 @@
+import { ArrowLeft, ExternalLink, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -5,8 +6,11 @@ import { ApiUnavailable } from "@/components/dashboard/api-unavailable";
 import { ResearchBadge } from "@/components/dashboard/ipo-table";
 import { ResearchPanel } from "@/components/research/research-panel";
 import { PageHeader } from "@/components/shell/page-header";
-import { Badge, statusTone, verdictTone } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { statusTone, verdictTone } from "@/lib/tones";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Stat } from "@/components/ui/stat";
 import { ApiError, api } from "@/lib/api";
 import {
@@ -42,15 +46,15 @@ function DetailRow({
   );
 }
 
-function ExternalLink({ href }: { href: string }) {
+function SourceLink({ href }: { href: string }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-primary underline-offset-4 hover:underline"
+      className="inline-flex items-center gap-1 text-info underline-offset-4 hover:underline"
     >
-      Open source
+      Open source <ExternalLink className="size-3" />
     </a>
   );
 }
@@ -58,11 +62,13 @@ function ExternalLink({ href }: { href: string }) {
 function IssueDetails({ ipo }: { ipo: IPODetail }) {
   return (
     <Card>
-      <CardHeader title="Issue details" />
+      <CardHeader>
+        <CardTitle>Issue details</CardTitle>
+      </CardHeader>
       <CardContent>
         <dl className="space-y-3 text-sm">
           <DetailRow label="Status">
-            <Badge tone={statusTone(ipo.status)}>
+            <Badge variant={statusTone(ipo.status)}>
               {formatText(ipo.status)}
             </Badge>
           </DetailRow>
@@ -94,7 +100,7 @@ function IssueDetails({ ipo }: { ipo: IPODetail }) {
           </DetailRow>
           <DetailRow label="RHP">
             {ipo.rhp_url ? (
-              <ExternalLink href={ipo.rhp_url} />
+              <SourceLink href={ipo.rhp_url} />
             ) : (
               <span className="text-muted-foreground">Not stored</span>
             )}
@@ -108,10 +114,10 @@ function IssueDetails({ ipo }: { ipo: IPODetail }) {
 function Sources({ ipo }: { ipo: IPODetail }) {
   return (
     <Card>
-      <CardHeader
-        title="Sources"
-        description="Where this IPO has been observed"
-      />
+      <CardHeader>
+        <CardTitle>Sources</CardTitle>
+        <CardDescription>Where this IPO has been observed</CardDescription>
+      </CardHeader>
       <CardContent>
         {ipo.sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -124,7 +130,7 @@ function Sources({ ipo }: { ipo: IPODetail }) {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-medium">{source.source}</span>
                   {source.source_url ? (
-                    <ExternalLink href={source.source_url} />
+                    <SourceLink href={source.source_url} />
                   ) : null}
                 </div>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -149,7 +155,7 @@ function Tabs({ id, active }: { id: number; active: Tab }) {
     { key: "research", label: "AI research", href: `/ipos/${id}?tab=research` },
   ];
   return (
-    <nav aria-label="IPO sections" className="flex gap-1 border-b border-border">
+    <nav aria-label="IPO sections" className="inline-flex h-9 w-fit items-center rounded-lg bg-muted p-[3px]">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
@@ -157,10 +163,10 @@ function Tabs({ id, active }: { id: number; active: Tab }) {
           scroll={false}
           aria-current={tab.key === active ? "page" : undefined}
           className={cn(
-            "-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
+            "inline-flex h-full items-center rounded-md px-3 text-sm font-medium transition-colors",
             tab.key === active
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {tab.label}
@@ -216,12 +222,11 @@ export async function IpoDetailContent({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        ← Back to dashboard
-      </Link>
+      <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
+        <Link href="/">
+          <ArrowLeft /> Back to dashboard
+        </Link>
+      </Button>
 
       <PageHeader
         eyebrow={[ipo.category, ipo.sector].filter(Boolean).join(" · ")}
@@ -236,11 +241,11 @@ export async function IpoDetailContent({
         }
         actions={
           <>
-            <Badge tone={statusTone(ipo.status)}>
+            <Badge variant={statusTone(ipo.status)}>
               {formatText(ipo.status)}
             </Badge>
             {analysis ? (
-              <Badge tone={verdictTone(analysis.verdict)}>
+              <Badge variant={verdictTone(analysis.verdict)}>
                 Score {analysis.verdict} · {analysis.score.toFixed(1)}
               </Badge>
             ) : null}
@@ -298,12 +303,14 @@ export async function IpoDetailContent({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <Card>
-            <CardHeader
-              title="GMP history"
-              description={`${ipo.gmp_history.length} observations · latest ${formatDateTime(ipo.latest_gmp_recorded_at)}`}
-            />
-            <GmpChart history={ipo.gmp_history} />
-            <div className="border-t border-border">
+            <CardHeader>
+              <CardTitle>GMP history</CardTitle>
+              <CardDescription>{`${ipo.gmp_history.length} observations · latest ${formatDateTime(ipo.latest_gmp_recorded_at)}`}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <GmpChart history={ipo.gmp_history} />
+            </CardContent>
+            <div className="border-t pt-2">
               <GmpHistory history={ipo.gmp_history} />
             </div>
           </Card>
@@ -319,14 +326,15 @@ export async function IpoDetailContent({
       </>
       )}
 
-      <p className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs leading-5 text-muted-foreground">
-        <strong className="font-semibold text-warning">
-          Not investment advice.
-        </strong>{" "}
-        GMP is an unofficial grey-market signal and can disappear before
-        listing. Verify every fact against the official RHP and NSE/BSE filings
-        before applying.
-      </p>
+      <Alert>
+        <TriangleAlert />
+        <AlertTitle>Not investment advice</AlertTitle>
+        <AlertDescription>
+          GMP is an unofficial grey-market signal and can disappear before
+          listing. Verify every fact against the official RHP and NSE/BSE filings
+          before applying.
+        </AlertDescription>
+      </Alert>
     </div>
   );
 }

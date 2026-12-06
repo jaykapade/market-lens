@@ -369,6 +369,97 @@ def _m008_subscribers(connection: sqlite3.Connection) -> None:
     )
 
 
+def _m009_stocks(connection: sqlite3.Connection) -> None:
+    """Listed-stock universe and per-source fundamentals for the screener.
+
+    ``stock_metrics`` keeps one row per stock and source: ``raw_json`` is what
+    the source returned (so formulas can change without refetching) and
+    ``metrics_json`` is what we derived from it.
+    """
+
+    connection.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS stocks (
+            symbol TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            series TEXT NOT NULL,
+            isin TEXT,
+            listing_date TEXT,
+            face_value REAL,
+            active INTEGER NOT NULL DEFAULT 1,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS stock_metrics (
+            symbol TEXT NOT NULL,
+            source TEXT NOT NULL,
+            raw_json TEXT,
+            metrics_json TEXT,
+            error TEXT,
+            fetched_at TEXT NOT NULL,
+            PRIMARY KEY (symbol, source),
+            FOREIGN KEY (symbol)
+                REFERENCES stocks(symbol)
+                ON DELETE CASCADE
+        );
+        """
+    )
+
+
+def _m010_stock_research(connection: sqlite3.Connection) -> None:
+    """AI research runs for listed stocks, mirroring ``research_runs``/``ai_outputs``.
+
+    ``personal`` marks runs whose evidence included Screener.in data: those
+    are shown only to personal requests (see ``src/api/stocks.py``).
+    """
+
+    connection.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS stock_research_runs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            symbol TEXT NOT NULL,
+            personal INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL,
+            stage TEXT,
+            error TEXT,
+            prompt_version TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            started_at TEXT,
+            finished_at TEXT,
+            FOREIGN KEY (symbol)
+                REFERENCES stocks(symbol)
+                ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_stock_research_runs_symbol
+        ON stock_research_runs (symbol, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS stock_ai_outputs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            provider TEXT,
+            model TEXT,
+            prompt_version TEXT NOT NULL,
+            input_hash TEXT,
+            output_json TEXT NOT NULL,
+            citations_json TEXT,
+            confidence TEXT,
+            input_tokens INTEGER,
+            output_tokens INTEGER,
+            data_left_machine INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (run_id)
+                REFERENCES stock_research_runs(id)
+                ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_stock_ai_outputs_run
+        ON stock_ai_outputs (run_id, id);
+        """
+    )
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial schema", _m001_initial_schema),
     Migration(2, "ipos extended columns", _m002_ipos_extended_columns),
@@ -378,6 +469,8 @@ MIGRATIONS: tuple[Migration, ...] = (
     Migration(6, "backfill ipo sources", _m006_backfill_ipo_sources),
     Migration(7, "ai research runs and outputs", _m007_research),
     Migration(8, "email subscribers", _m008_subscribers),
+    Migration(9, "stocks and stock metrics", _m009_stocks),
+    Migration(10, "stock research", _m010_stock_research),
 )
 
 

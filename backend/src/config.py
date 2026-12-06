@@ -168,6 +168,34 @@ IPOWATCH_API_URL = _env(
     "https://ipowatch.in/server/api/ipo/GetIpoListingByStatus",
 )
 
+# --- Stocks screener --------------------------------------------------------
+
+NSE_EQUITY_LIST_URL = _env(
+    "NSE_EQUITY_LIST_URL",
+    "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
+)
+# Seconds between Yahoo symbols; each symbol is ~3 requests.
+STOCKS_REQUEST_DELAY_SECONDS = _env_float("STOCKS_REQUEST_DELAY_SECONDS", 1.0)
+# Financial statements change quarterly: ``stocks refresh`` skips symbols
+# fetched more recently than this (prices are updated separately, in bulk).
+STOCKS_MAX_AGE_HOURS = _env_float("STOCKS_MAX_AGE_HOURS", 168.0)
+# ``stocks run`` refreshes at most this many stale statements per day (~3 s each),
+# so every stock is renewed about once a week; 0 means no cap.
+STOCKS_DAILY_REFRESH = _env_int("STOCKS_DAILY_REFRESH", 400)
+# Personal Screener.in fetcher for the shortlist (stocks passing our presets).
+# Off by default: their terms allow personal viewing only, so keep it small,
+# slow and local (never in emails or shown to other users).
+SCREENER_ENABLED = _env_bool("SCREENER_ENABLED", False)
+SCREENER_MAX_STOCKS = _env_int("SCREENER_MAX_STOCKS", 50)
+SCREENER_DELAY_SECONDS = _env_float("SCREENER_DELAY_SECONDS", 4.0)
+# Their numbers change quarterly; refetch a stock at most weekly.
+SCREENER_MAX_AGE_HOURS = _env_float("SCREENER_MAX_AGE_HOURS", 168.0)
+# `stocks run`: picks in the emailed report, how many get AI research, and
+# how old a completed research run may be before it is redone.
+STOCKS_REPORT_PICKS = _env_int("STOCKS_REPORT_PICKS", 10)
+STOCKS_RESEARCH_TOP = _env_int("STOCKS_RESEARCH_TOP", 3)
+STOCKS_RESEARCH_MAX_AGE_DAYS = _env_float("STOCKS_RESEARCH_MAX_AGE_DAYS", 7.0)
+
 # --- Reporting --------------------------------------------------------------
 
 REPORT_OUTPUT_DIR = _env_path("REPORT_OUTPUT_DIR", "reports")

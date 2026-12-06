@@ -10,6 +10,9 @@ perspectives plus an independent verifier, and shows the result beside
 > **Not investment advice.** GMP is unofficial and speculative. Verify
 > everything against the RHP and NSE/BSE filings.
 
+**Demo:** [watch the walkthrough](frontend/public/demo.mp4) (also on the
+dashboard of the running app, under "Watch the demo").
+
 ## Quick start
 
 Needs Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 20+ and pnpm.
@@ -54,6 +57,7 @@ Local use needs none of this.
 | [backend/README.md](backend/README.md) | CLI, config, AI providers, research pipeline, scheduling, email, API, data model |
 | [frontend/README.md](frontend/README.md) | Env vars, pages, sign-in, structure |
 | [docs/ipo-research-framework.md](docs/ipo-research-framework.md) | Research spec: checklist, formulas, scoring, AI roles, roadmap |
+| [docs/stock-screener.md](docs/stock-screener.md) | NSE stock screener: make targets, data flow, ratio formulas, presets, API, nightly refresh |
 
 ## Layout
 

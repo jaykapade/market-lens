@@ -1,9 +1,12 @@
 "use client";
 
+import { Loader2, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardAction } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import type { ResearchDetail, Verdict } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -49,8 +52,8 @@ function StageProgress({ run }: { run: ResearchDetail }) {
               className={cn(
                 "grid size-5 shrink-0 place-items-center rounded-full border text-[10px] font-bold",
                 state === "done" && "border-success bg-success/15 text-success",
-                state === "active" && "animate-pulse border-primary bg-primary/15 text-primary",
-                state === "failed" && "border-danger bg-danger/15 text-danger",
+                state === "active" && "animate-pulse border-info bg-info/15 text-info",
+                state === "failed" && "border-destructive bg-destructive/15 text-destructive",
                 state === "pending" && "border-border text-muted-foreground",
               )}
             >
@@ -130,23 +133,22 @@ export function ResearchPanel({
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader
-          title="AI research"
-          description="Claude gathers cited facts from the web, writes four isolated perspectives, an independent verifier challenges them, and a synthesis is shown beside the rule-based score."
-          actions={
+        <CardHeader>
+          <CardTitle>AI research</CardTitle>
+          <CardDescription>Claude gathers cited facts from the web, writes four isolated perspectives, an independent verifier challenges them, and a synthesis is shown beside the rule-based score.</CardDescription>
+          <CardAction>{
             // Research costs subscription quota: offer it only when none exists yet.
             !completed || active ? (
-              <button
-                type="button"
+              <Button
                 onClick={start}
                 disabled={!aiEnabled || active || starting}
-                className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
+                {active || starting ? <Loader2 className="animate-spin" /> : <Sparkles />}
                 {active ? "Research running…" : starting ? "Starting…" : "Run AI research"}
-              </button>
+              </Button>
             ) : undefined
-          }
-        />
+          }</CardAction>
+        </CardHeader>
         <CardContent className="space-y-4">
           {!aiEnabled ? (
             <p className="text-sm leading-6 text-muted-foreground">
@@ -158,15 +160,15 @@ export function ResearchPanel({
           ) : null}
 
           {error ? (
-            <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
-              {error}
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
           {run && (active || run.status === "failed") ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge tone={run.status === "failed" ? "danger" : "info"}>
+                <Badge variant={run.status === "failed" ? "destructive" : "info"}>
                   {run.status}
                 </Badge>
                 <span>

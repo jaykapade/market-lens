@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Terminal } from "lucide-react";
 import { Suspense } from "react";
 
 import { ReportsContent } from "@/components/reports/reports-content";
 import { PageHeader } from "@/components/shell/page-header";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
-import { TableSkeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 export const metadata: Metadata = {
   title: "Reports",
@@ -29,14 +31,19 @@ export default function ReportsPage() {
         <ReportsContent />
       </Suspense>
 
-      <p className="rounded-xl border border-border bg-card px-4 py-3 text-xs leading-5 text-muted-foreground">
-        To generate a new report from the CLI, run{" "}
-        <code className="rounded bg-muted px-1.5 py-0.5 font-mono">
-          python -m src.main report
-        </code>{" "}
-        in <code className="font-mono">backend/</code>. The PDF includes the
-        shortlist, score breakdown, checklist and explicit data gaps.
-      </p>
+      <Alert>
+        <Terminal />
+        <AlertDescription>
+          <p>
+            To generate a new report from the CLI, run{" "}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
+              python -m src.main report
+            </code>{" "}
+            in <code className="font-mono">backend/</code>. The PDF includes the
+            shortlist, score breakdown, checklist and explicit data gaps.
+          </p>
+        </AlertDescription>
+      </Alert>
     </div>
   );
 }

@@ -23,10 +23,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from src import config
 from src.api.chat import router as chat_router
 from src.api.routes import router
+from src.api.stocks import router as stocks_router
 from src.config import LLMSettings
 from src.database import db
 from src.llm import LLMClient
 from src.research import ResearchJobs
+from src.stocks import store as stock_store
+from src.stocks.research import StockResearchJobs
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +39,12 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     stale = db.mark_stale_research_runs_failed(db_path=app.state.db_path)
     if stale:
         logger.warning("Marked %d interrupted research run(s) as failed", stale)
+    stale = stock_store.fail_unfinished_research(db_path=app.state.db_path)
+    if stale:
+        logger.warning("Marked %d interrupted stock research run(s) as failed", stale)
     yield
     app.state.research.shutdown()
+    app.state.stock_research.shutdown()
 
 
 def create_app(
@@ -71,6 +78,7 @@ def create_app(
         llm_settings if llm_settings is not None else config.LLM
     )
     app.state.research = ResearchJobs(app.state.llm, db_path=db_path)
+    app.state.stock_research = StockResearchJobs(app.state.llm, db_path=db_path)
 
     app.add_middleware(
         CORSMiddleware,
@@ -82,6 +90,7 @@ def create_app(
 
     app.include_router(router)
     app.include_router(chat_router)
+    app.include_router(stocks_router)
     return app
 
 

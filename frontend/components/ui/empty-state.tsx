@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
+
 export function EmptyState({
   title,
   description,
@@ -12,16 +14,11 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
       <p className="text-sm font-semibold">{title}</p>
-      <p className="max-w-md text-sm leading-6 text-muted-foreground">
-        {description}
-      </p>
+      <p className="max-w-md text-sm leading-6 text-muted-foreground">{description}</p>
       {action ? (
-        <Link
-          href={action.href}
-          className="mt-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          {action.label}
-        </Link>
+        <Button asChild className="mt-2">
+          <Link href={action.href}>{action.label}</Link>
+        </Button>
       ) : null}
     </div>
   );

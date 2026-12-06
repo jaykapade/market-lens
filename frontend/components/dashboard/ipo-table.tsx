@@ -1,6 +1,8 @@
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
 
-import { Badge, gmpTone, statusTone, verdictTone } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
+import { gmpTone, statusTone, verdictTone } from "@/lib/tones";
 import type { IpoSortField } from "@/lib/api";
 import { dashboardHref, type DashboardQuery } from "@/lib/dashboard-query";
 import {
@@ -12,6 +14,8 @@ import {
   formatText,
 } from "@/lib/format";
 import type { IPOSummary } from "@/lib/types";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 function boardLabel(category: string | null): string {
   return category?.toUpperCase() === "SME" ? "SME" : "Mainboard";
@@ -21,7 +25,7 @@ function GmpBadge({ ipo, floor }: { ipo: IPOSummary; floor: number }) {
   const meets = ipo.gmp_percent != null && ipo.gmp_percent >= floor;
   return (
     <div className="flex flex-col items-start gap-1">
-      <Badge tone={gmpTone(ipo.gmp_percent)}>
+      <Badge variant={gmpTone(ipo.gmp_percent)}>
         {formatPercent(ipo.gmp_percent)}
         {ipo.gmp_percent_derived ? "*" : ""}
       </Badge>
@@ -37,22 +41,22 @@ export function ResearchBadge({ ipo }: { ipo: IPOSummary }) {
   switch (ipo.research_status) {
     case "done":
       return ipo.research_verdict ? (
-        <Badge tone={verdictTone(ipo.research_verdict)}>
+        <Badge variant={verdictTone(ipo.research_verdict)}>
           AI · {ipo.research_verdict}
         </Badge>
       ) : (
-        <Badge tone="info">AI done</Badge>
+        <Badge variant="info">AI done</Badge>
       );
     case "queued":
     case "running":
-      return <Badge tone="info">AI running…</Badge>;
+      return <Badge variant="info">AI running…</Badge>;
     case "failed":
       return ipo.research_verdict ? (
-        <Badge tone={verdictTone(ipo.research_verdict)}>
+        <Badge variant={verdictTone(ipo.research_verdict)}>
           AI · {ipo.research_verdict}
         </Badge>
       ) : (
-        <Badge tone="danger">AI failed</Badge>
+        <Badge variant="destructive">AI failed</Badge>
       );
     default:
       return <span className="text-xs text-muted-foreground">Not run</span>;
@@ -75,9 +79,10 @@ function SortableHeader({
       ? "desc"
       : "asc"
     : firstOrder;
+  const Icon = isActive ? (query.order === "asc" ? ArrowUp : ArrowDown) : ChevronsUpDown;
 
   return (
-    <th
+    <TableHead
       scope="col"
       aria-sort={
         isActive
@@ -86,22 +91,20 @@ function SortableHeader({
             : "descending"
           : "none"
       }
-      className="px-3 py-3 font-medium"
+      className={field === "name" ? "pl-4" : undefined}
     >
       <Link
         href={dashboardHref(query, { sort: field, order: nextOrder })}
         scroll={false}
-        className="inline-flex items-center gap-1 hover:text-foreground"
+        className={cn(
+          "inline-flex items-center gap-1 hover:text-foreground",
+          isActive ? "text-foreground" : "text-muted-foreground",
+        )}
       >
         {label}
-        <span
-          aria-hidden="true"
-          className={isActive ? "text-primary" : "text-muted-foreground/50"}
-        >
-          {isActive ? (query.order === "asc" ? "↑" : "↓") : "↕"}
-        </span>
+        <Icon aria-hidden="true" className={cn("size-3.5", !isActive && "opacity-40")} />
       </Link>
-    </th>
+    </TableHead>
   );
 }
 
@@ -110,7 +113,7 @@ function MobileCard({ ipo, floor }: { ipo: IPOSummary; floor: number }) {
     <li>
       <Link
         href={`/ipos/${ipo.id}`}
-        className="block space-y-3 px-4 py-4 transition-colors hover:bg-muted/40"
+        className="block space-y-3 px-4 py-4 transition-colors hover:bg-muted/50"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -145,7 +148,7 @@ function MobileCard({ ipo, floor }: { ipo: IPOSummary; floor: number }) {
         </dl>
         <div className="flex flex-wrap items-center gap-2">
           {ipo.status ? (
-            <Badge tone={statusTone(ipo.status)}>
+            <Badge variant={statusTone(ipo.status)}>
               <span className="capitalize">{ipo.status}</span>
             </Badge>
           ) : null}
@@ -167,42 +170,42 @@ export function IpoTable({
 }) {
   return (
     <>
-      <ul className="divide-y divide-border md:hidden">
+      <ul className="divide-y md:hidden">
         {items.map((ipo) => (
           <MobileCard key={ipo.id} ipo={ipo} floor={floor} />
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/50 text-[11px] uppercase tracking-wide text-muted-foreground">
+      <div className="hidden md:block">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
               <SortableHeader field="name" label="Company" query={query} />
               <SortableHeader field="gmp_percent" label="Latest GMP" query={query} />
               <SortableHeader field="issue_price" label="Price band" query={query} />
               <SortableHeader field="subscription" label="Subscribed" query={query} />
               <SortableHeader field="close_date" label="Closes" query={query} />
-              <th scope="col" className="px-3 py-3 font-medium">
+              <TableHead scope="col" className="pr-4">
                 AI research
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {items.map((ipo) => (
-              <tr key={ipo.id} className="align-top transition-colors hover:bg-muted/40">
-                <td className="px-3 py-3">
+              <TableRow key={ipo.id} className="align-top">
+                <TableCell className="pl-4">
                   <Link
                     href={`/ipos/${ipo.id}`}
-                    className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    className="font-medium underline-offset-4 hover:underline"
                   >
                     {ipo.name}
                   </Link>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <Badge tone={ipo.category?.toUpperCase() === "SME" ? "info" : "primary"}>
+                    <Badge variant={ipo.category?.toUpperCase() === "SME" ? "info" : "outline"}>
                       {boardLabel(ipo.category)}
                     </Badge>
                     {ipo.status ? (
-                      <Badge tone={statusTone(ipo.status)}>
+                      <Badge variant={statusTone(ipo.status)}>
                         <span className="capitalize">{ipo.status}</span>
                       </Badge>
                     ) : null}
@@ -211,11 +214,11 @@ export function IpoTable({
                         formatText(null)}
                     </span>
                   </div>
-                </td>
-                <td className="px-3 py-3">
+                </TableCell>
+                <TableCell>
                   <GmpBadge ipo={ipo} floor={floor} />
-                </td>
-                <td className="px-3 py-3 whitespace-nowrap">
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
                   {formatPriceBand(
                     ipo.issue_price_lower,
                     ipo.issue_price_upper,
@@ -224,18 +227,18 @@ export function IpoTable({
                   <p className="text-[11px] text-muted-foreground">
                     {ipo.ipo_size_cr ? formatIssueSize(ipo.ipo_size_cr) : "Size —"}
                   </p>
-                </td>
-                <td className="px-3 py-3">{formatMultiple(ipo.subscription)}</td>
-                <td className="px-3 py-3 whitespace-nowrap">
+                </TableCell>
+                <TableCell>{formatMultiple(ipo.subscription)}</TableCell>
+                <TableCell className="whitespace-nowrap">
                   {formatDate(ipo.close_date)}
-                </td>
-                <td className="px-3 py-3">
+                </TableCell>
+                <TableCell>
                   <ResearchBadge ipo={ipo} />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </>
   );

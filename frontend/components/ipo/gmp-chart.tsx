@@ -5,12 +5,12 @@ import {
   AreaChart,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
+import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import {
   formatChartDate,
   formatCurrency,
@@ -18,6 +18,8 @@ import {
   formatPercent,
 } from "@/lib/format";
 import type { GMPPoint } from "@/lib/types";
+
+const CONFIG = { percent: { label: "GMP %", color: "var(--chart-2)" } } satisfies ChartConfig;
 
 interface ChartPoint {
   label: string;
@@ -38,7 +40,7 @@ function ChartTooltip({
   if (!point) return null;
 
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md">
+    <div className="rounded-lg border bg-card px-3 py-2 text-xs shadow-md">
       <p className="font-medium">{point.recordedAt}</p>
       <p className="mt-1 text-sm font-semibold">
         {formatPercent(point.percent)}
@@ -62,7 +64,7 @@ export function GmpChart({ history }: { history: GMPPoint[] }) {
 
   if (points.length < 2) {
     return (
-      <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+      <p className="py-8 text-center text-sm text-muted-foreground">
         Not enough GMP observations to draw a trend yet.
       </p>
     );
@@ -86,7 +88,7 @@ export function GmpChart({ history }: { history: GMPPoint[] }) {
   const yMax = Math.max(25, Math.ceil(maximum + 5));
 
   return (
-    <div className="space-y-3 px-5 pb-5 pt-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {data.length} observations · latest{" "}
@@ -101,8 +103,7 @@ export function GmpChart({ history }: { history: GMPPoint[] }) {
         </span>
       </div>
 
-      <div className="h-56 w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <ChartContainer config={CONFIG} className="aspect-auto h-56 w-full">
           <AreaChart
             data={data}
             margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
@@ -111,12 +112,12 @@ export function GmpChart({ history }: { history: GMPPoint[] }) {
               <linearGradient id="gmp-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="0%"
-                  stopColor="var(--primary)"
+                  stopColor="var(--color-percent)"
                   stopOpacity={0.3}
                 />
                 <stop
                   offset="100%"
-                  stopColor="var(--primary)"
+                  stopColor="var(--color-percent)"
                   stopOpacity={0.02}
                 />
               </linearGradient>
@@ -166,17 +167,17 @@ export function GmpChart({ history }: { history: GMPPoint[] }) {
 
             <Area
               type="monotone"
+              isAnimationActive={false}
               dataKey="percent"
               name="GMP"
-              stroke="var(--primary)"
+              stroke="var(--color-percent)"
               strokeWidth={2}
               fill="url(#gmp-fill)"
               dot={false}
               activeDot={{ r: 4 }}
             />
           </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      </ChartContainer>
     </div>
   );
 }

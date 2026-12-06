@@ -28,6 +28,12 @@ uv run python -m src.main run --research --email  # scrape → analyse → resea
 uv run python -m src.main research <id> | --all-open
 uv run python -m src.main notify [--dry-run]      # daily digest to subscribers
 uv run python -m src.main serve                   # http://127.0.0.1:8000 (docs at /docs)
+uv run python -m src.main stocks universe         # import the NSE list (EQ + BE)
+uv run python -m src.main stocks refresh [--limit 100] [--symbols TCS INFY] [--max-age 0] [--recompute]
+uv run python -m src.main stocks screener [--limit 20] [--symbols TCS]   # Screener.in shortlist (personal, SCREENER_ENABLED)
+uv run python -m src.main stocks research --symbols TCS [--no-web]       # AI research: our numbers first, web for gaps
+uv run python -m src.main stocks run --email [--research] [--dry-run]    # refresh -> picks -> AI -> email to EMAIL_TO only
+uv run python -m src.main stocks screen --preset quality --where "pe<=25"
 ```
 
 Useful flags: `--min-gmp` (default 20), `--include-upcoming`, `--no-persist`,
@@ -116,6 +122,44 @@ Register-ScheduledTask -TaskName 'IPO Checker daily' -Action $action -Trigger $t
 
 Register it as your own user (not SYSTEM) so `claude-code` finds your login.
 
+## Stock screener (`src/stocks/`)
+
+Screener.in / Tickertape-style ratios for every NSE stock, computed by us.
+Full guide (make targets, formulas, presets, API, nightly job):
+[docs/stock-screener.md](../docs/stock-screener.md). Quick start from the repo
+root: `make stocks-setup`, then `make stocks-screen PRESET=quality`.
+
+- **Universe**: NSE's public `EQUITY_L.csv`, EQ and BE series (~2,600).
+  Symbols that drop off the list are marked inactive.
+- **Data**: Yahoo Finance via `yfinance` — quote, annual P&L and balance
+  sheet, quarterly results, two years of weekly closes. ~6 requests per
+  symbol, `STOCKS_REQUEST_DELAY_SECONDS` apart, so the full list takes a
+  couple of hours. Refresh skips symbols fetched within `STOCKS_MAX_AGE_HOURS`
+  (168, a week) and a failed fetch keeps the previous data. `stocks prices`
+  bulk-updates every stock's price in minutes (100 symbols per download);
+  `stocks run` does both, capped at `STOCKS_DAILY_REFRESH` (400) statements.
+  `--recompute` re-derives metrics from stored raw data after a formula change.
+- **Metrics** (`metrics.py`): ROCE = EBIT / (total assets − current
+  liabilities); ROE on average equity; D/E; interest cover; 3-year sales and
+  profit CAGR (blank if either end is a loss); PEG = P/E ÷ profit CAGR;
+  margins; dividend yield; insider holding; distance from 52-week high; 1-year
+  return. EBIT excludes Yahoo's "unusual items" so one-off gains don't
+  inflate ROCE. Missing is `None`, never 0.
+- **Banks / NBFCs / insurers**: ROCE, D/E, interest cover and operating margin
+  are blank, and conditions on them are skipped for these stocks.
+- **Screens** (`screen.py`): filters are strings like `roce>=15`; a missing
+  value fails. `pe_vs_sector` = P/E ÷ median P/E of the industry (sector if
+  the industry has under 5 priced peers). Presets: quality, value, growth,
+  garp, dividend, debt_free, momentum.
+- Yahoo's Indian fundamentals have gaps and occasional errors (e.g. inflated
+  bank equity); cross-check before acting.
+- **Screener.in shortlist** (`screener.py`, off by default): shareholding,
+  10-year history and cash quality for up to `SCREENER_MAX_STOCKS` stocks
+  that pass our presets, one page per `SCREENER_DELAY_SECONDS`, weekly.
+  Their terms allow personal use only, so the API merges it in only for
+  personal requests (`X-Personal-Data: 1` plus the token), which the frontend
+  sends only for `OWNER_EMAIL`. It is never used in emails, reports or AI.
+
 ## HTTP API
 
 | Method | Path | Notes |
@@ -134,6 +178,10 @@ Register it as your own user (not SYSTEM) so `claude-code` finds your login.
 | POST* | `/api/chat` | Streaming (SSE) grounded chat |
 | GET* / PUT* | `/api/subscribers` | Daily-email state for an address |
 | POST* | `/api/subscribers/unsubscribe` | Unsubscribe by email-link token |
+| GET | `/api/stocks` | `preset`, `f` (repeatable, e.g. `roce>=15`), `q`, `sector`, `sort`, `order`, `limit`, `offset` |
+| GET | `/api/stocks/meta` | Fields, presets, sectors, data coverage |
+| GET | `/api/stocks/{symbol}` | Ratios, annual + quarterly results, weekly prices, peers |
+| GET / POST* | `/api/stocks/{symbol}/research` | Latest stock research / queue a run (`202`) |
 
 \* needs `API_TOKEN`.
 
@@ -142,8 +190,8 @@ Register it as your own user (not SYSTEM) so `claude-code` finds your login.
 Sources: InvestorGain and IPO Watch JSON APIs (open IPOs only), plus the web
 for AI research. Tables (migrations in `src/database/migrations.py`): `ipos`,
 `gmp_history` (one row per IPO/source/day), `ipo_sources`, `scrape_runs`,
-`analysis_reports`, `research_runs`, `ai_outputs`, `subscribers`,
-`schema_migrations`.
+`analysis_reports`, `research_runs`, `ai_outputs`, `subscribers`, `stocks`,
+`stock_metrics` (raw + derived JSON per stock and source), `stock_research_runs`, `stock_ai_outputs`, `schema_migrations`.
 
 ## Known issues
 

@@ -95,7 +95,10 @@ PERSPECTIVE_SYSTEM = (
     "isolation. Every evidence point must cite the ids of the facts that "
     "support it (e.g. W3, D1); points without valid citations are discarded. "
     "Facts tagged 'secondary' are less reliable than 'official' or "
-    "'exchange' ones; say so when a point rests only on secondary sources."
+    "'exchange' ones; say so when a point rests only on secondary sources. "
+    "Be brief: at most 5 evidence points, each one short sentence with the "
+    "key figure; a conclusion of one or two sentences; at most 3 missing-"
+    "information items. Keep only the points that matter most."
 )
 
 VERIFIER_SYSTEM = (

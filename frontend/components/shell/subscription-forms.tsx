@@ -2,18 +2,13 @@
 
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { setDailyEmail, unsubscribeLink, type FormResult } from "@/lib/subscriptions";
 import { cn } from "@/lib/utils";
 
-const button =
-  "h-9 shrink-0 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
-
 function Result({ state }: { state: FormResult }) {
   return (
-    <p
-      aria-live="polite"
-      className={cn("min-h-5 text-xs", state?.ok ? "text-success" : "text-danger")}
-    >
+    <p aria-live="polite" className={cn("min-h-5 text-xs", state?.ok ? "text-success" : "text-destructive")}>
       {state?.message}
     </p>
   );
@@ -28,9 +23,9 @@ export function DailyEmailToggle({ subscribed }: { subscribed: boolean }) {
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="subscribed" value={on ? "false" : "true"} />
-      <button type="submit" disabled={pending} className={button}>
+      <Button type="submit" disabled={pending} variant={on ? "outline" : "default"}>
         {pending ? "Saving…" : on ? "Turn off" : "Turn on"}
-      </button>
+      </Button>
       <Result state={state} />
     </form>
   );
@@ -49,9 +44,9 @@ export function UnsubscribeForm({ token }: { token: string }) {
     <form action={action} className="space-y-3">
       <input type="hidden" name="token" value={token} />
       {state?.ok ? null : (
-        <button type="submit" disabled={pending} className={button}>
+        <Button type="submit" disabled={pending} variant="destructive">
           {pending ? "Working…" : "Unsubscribe"}
-        </button>
+        </Button>
       )}
       <Result state={state} />
     </form>

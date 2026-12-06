@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDateTime, formatPercent } from "@/lib/format";
 import type { GMPPoint } from "@/lib/types";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export function GmpHistory({ history }: { history: GMPPoint[] }) {
   if (history.length === 0) {
@@ -12,39 +13,39 @@ export function GmpHistory({ history }: { history: GMPPoint[] }) {
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-border bg-muted/50 text-[11px] uppercase tracking-wide text-muted-foreground">
-            <th scope="col" className="px-5 py-2.5 font-medium">
+    <div className="px-4">
+      <Table className="min-w-[560px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col">
               Recorded
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
+            </TableHead>
+            <TableHead scope="col">
               Source
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
+            </TableHead>
+            <TableHead scope="col">
               GMP
-            </th>
-            <th scope="col" className="px-3 py-2.5 font-medium">
+            </TableHead>
+            <TableHead scope="col">
               GMP %
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {history.map((point) => (
-            <tr key={`${point.source}-${point.recorded_at}`}>
-              <td className="px-5 py-2.5 text-muted-foreground">
+            <TableRow key={`${point.source}-${point.recorded_at}`}>
+              <TableCell className="text-muted-foreground">
                 {formatDateTime(point.recorded_at)}
-              </td>
-              <td className="px-3 py-2.5">{point.source}</td>
-              <td className="px-3 py-2.5">{formatCurrency(point.gmp)}</td>
-              <td className="px-3 py-2.5">
-                <Badge>{formatPercent(point.gmp_percent)}</Badge>
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell>{point.source}</TableCell>
+              <TableCell>{formatCurrency(point.gmp)}</TableCell>
+              <TableCell>
+                <Badge variant="secondary">{formatPercent(point.gmp_percent)}</Badge>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

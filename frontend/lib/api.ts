@@ -38,7 +38,7 @@ export class ApiError extends Error {
   }
 }
 
-async function apiFetch<T>(
+export async function apiFetch<T>(
   path: string,
   init?: RequestInit & { next?: { revalidate?: number } },
 ): Promise<T> {

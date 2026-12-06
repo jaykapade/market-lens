@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { Button } from "@/components/ui/button";
+
 export default function AppError({
   error,
   retry,
@@ -15,7 +17,7 @@ export default function AppError({
 
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-danger">
+      <p className="text-sm font-medium text-destructive">
         Something went wrong
       </p>
       <h1 className="text-2xl font-semibold tracking-tight">
@@ -30,13 +32,9 @@ export default function AppError({
           Digest: {error.digest}
         </p>
       ) : null}
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="mt-2 h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-      >
+      <Button type="button" onClick={() => retry()} className="mt-2">
         Try again
-      </button>
+      </Button>
     </div>
   );
 }

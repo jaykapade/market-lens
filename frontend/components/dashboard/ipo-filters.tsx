@@ -1,9 +1,15 @@
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { CategoryFilter } from "@/lib/api";
 import {
   CATEGORY_LABEL,
@@ -29,32 +35,34 @@ function Segment({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-pressed={active}
-      onClick={(event) => {
-        event.preventDefault();
-        onNavigate(href);
-      }}
+    <Button
+      asChild
+      size="sm"
+      variant="ghost"
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
-        active
-          ? "bg-card text-foreground shadow-sm ring-1 ring-border"
-          : "text-muted-foreground hover:text-foreground",
+        "h-7 hover:bg-background/60",
+        active ? "bg-background text-foreground shadow-sm hover:bg-background" : "text-muted-foreground",
       )}
     >
-      {children}
-    </Link>
+      <Link
+        href={href}
+        scroll={false}
+        aria-pressed={active}
+        onClick={(event) => {
+          event.preventDefault();
+          onNavigate(href);
+        }}
+      >
+        {children}
+      </Link>
+    </Button>
   );
 }
 
 function Count({ value }: { value: number | undefined }) {
   if (value == null) return null;
   return (
-    <span className="rounded bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">
-      {value}
-    </span>
+    <span className="text-[11px] tabular-nums text-muted-foreground">{value}</span>
   );
 }
 
@@ -67,10 +75,8 @@ function FilterGroup({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted/70 p-1">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {children}
       </div>
     </div>
@@ -151,14 +157,13 @@ export function IpoFilters({
   }
 
   return (
-    <section
+    <Card
+      role="region"
       aria-label="Filters"
       aria-busy={isPending}
-      className={cn(
-        "space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm transition-opacity",
-        isPending && "opacity-70",
-      )}
+      className={cn("transition-opacity", isPending && "opacity-70")}
     >
+      <CardContent className="space-y-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end">
         <form
           method="get"
@@ -171,13 +176,10 @@ export function IpoFilters({
             navigate(dashboardHref(query, { q: search.trim() || undefined }));
           }}
         >
-          <label
-            htmlFor="ipo-search"
-            className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
-          >
+          <Label htmlFor="ipo-search" className="text-xs text-muted-foreground">
             Search
-          </label>
-          <input
+          </Label>
+          <Input
             id="ipo-search"
             type="search"
             name="q"
@@ -185,7 +187,6 @@ export function IpoFilters({
             onChange={(event) => setSearch(event.target.value)}
             maxLength={100}
             placeholder="Company name…"
-            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/70"
           />
           {/* Preserve the other filters when the form submits without JS. */}
           {query.minGmp != null ? (
@@ -239,7 +240,7 @@ export function IpoFilters({
             >
               ≥ {value}%
               {value === floor ? (
-                <span className="text-[10px] uppercase text-primary">screen</span>
+                <Badge variant="outline" className="h-4 px-1 text-[10px]">screen</Badge>
               ) : null}
             </Segment>
           ))}
@@ -287,10 +288,10 @@ export function IpoFilters({
       </div>
 
       {chips.length > 0 || unknownStatus ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-xs">
           {chips.map((chip) => (
+            <Badge key={chip.label} asChild variant="secondary" className="h-6 gap-1 pr-1.5">
             <Link
-              key={chip.label}
               href={chip.href}
               scroll={false}
               onClick={(event) => {
@@ -301,12 +302,12 @@ export function IpoFilters({
                 }
                 navigate(chip.href);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-primary hover:bg-primary/15"
               aria-label={`Remove filter ${chip.label}`}
             >
               {chip.label}
-              <span aria-hidden="true">×</span>
+              <X aria-hidden="true" />
             </Link>
+            </Badge>
           ))}
           {hasActiveFilters(query) ? (
             <Link
@@ -331,6 +332,7 @@ export function IpoFilters({
           ) : null}
         </div>
       ) : null}
-    </section>
+      </CardContent>
+    </Card>
   );
 }

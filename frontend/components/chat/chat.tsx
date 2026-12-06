@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert, Send, Square } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -10,8 +11,9 @@ import {
 
 import { api, ApiError } from "@/lib/api";
 import type { ChatMessage } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -54,7 +56,7 @@ function renderCitation(citation: unknown): ReactNode {
       return (
         <a
           href={`/ipos/${String(ipoId)}`}
-          className="text-sm font-medium text-primary underline-offset-4 hover:text-primary hover:underline"
+          className="text-xs font-medium text-info underline-offset-4 hover:underline"
         >
           {String(name)}
         </a>
@@ -74,13 +76,13 @@ function ChatMessage({ message }: { message: ChatMessage }) {
       }`}
     >
       <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className={`text-xs text-muted-foreground ${isUser ? "text-right" : ""}`}>
           {isUser ? "You" : "IPO Checker"}
         </span>
         <div className={`max-w-[85%] ${
           isUser
-            ? "ml-auto rounded-xl bg-primary text-primary-foreground p-3"
-            : "rounded-xl border border-border bg-card p-3"
+            ? "ml-auto rounded-2xl rounded-tr-sm bg-primary p-3 text-primary-foreground"
+            : "rounded-2xl rounded-tl-sm bg-muted p-3"
         }`}>
           <div className="prose prose-sm text-sm leading-6 max-w-none">
             {message.content.split("\n").map((paragraph, index) => (
@@ -111,10 +113,10 @@ function ChatMessage({ message }: { message: ChatMessage }) {
 function StreamPlaceholder() {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs text-muted-foreground">
         IPO Checker
       </span>
-      <div className="rounded-xl border border-border bg-card p-3 w-3/4 animate-pulse">
+      <div className="w-3/4 rounded-2xl rounded-tl-sm bg-muted p-3">
         <Skeleton className="h-4 w-1/2 mb-2" />
         <Skeleton className="h-4 w-3/4" />
       </div>
@@ -252,21 +254,26 @@ export function Chat({ initialConversationId, suggestions = [] }: ChatProps) {
 
   if (error) {
     return (
-      <Card>
-        <CardContent className="p-5">
-          <Badge tone="danger">Error</Badge>
-          <p className="mt-2 text-sm leading-6">{error}</p>
-          <button
-            onClick={() => {
-              setError(null);
-              setStreaming(false);
-            }}
-            className="mt-3 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            Try again
-          </button>
-        </CardContent>
-      </Card>
+      <div className="px-4 pb-4 sm:px-6">
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertTitle>Something went wrong</AlertTitle>
+          <AlertDescription>
+            <p>{error}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={() => {
+                setError(null);
+                setStreaming(false);
+              }}
+            >
+              Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
@@ -282,14 +289,16 @@ export function Chat({ initialConversationId, suggestions = [] }: ChatProps) {
             {suggestions.length > 0 ? (
               <div className="flex flex-wrap justify-center gap-2">
                 {suggestions.map((suggestion) => (
-                  <button
+                  <Button
                     key={suggestion}
                     type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full font-normal"
                     onClick={() => setInputValue(suggestion)}
-                    className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                   >
                     {suggestion}
-                  </button>
+                  </Button>
                 ))}
               </div>
             ) : null}
@@ -310,30 +319,22 @@ export function Chat({ initialConversationId, suggestions = [] }: ChatProps) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex gap-2 px-4 pb-4 sm:px-6">
-        <input
+        <Input
           autoFocus
           disabled={streaming}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
           placeholder="Ask about an IPO by name…"
-          className="flex-1 h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 disabled:pointer-events-none"
+          className="h-9 flex-1"
         />
-        <button
-          type="submit"
-          disabled={streaming || !inputValue.trim()}
-          className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50 disabled:pointer-events-none hover:opacity-90"
-        >
-          Send
-        </button>
-        {streaming && (
-          <button
-            type="button"
-            onClick={stopStreaming}
-            className="h-9 rounded-md border border-border px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Stop streaming"
-          >
-            Stop
-          </button>
+        {streaming ? (
+          <Button type="button" variant="outline" size="lg" onClick={stopStreaming} aria-label="Stop streaming">
+            <Square /> Stop
+          </Button>
+        ) : (
+          <Button type="submit" size="lg" disabled={!inputValue.trim()}>
+            <Send /> Send
+          </Button>
         )}
       </form>
     </div>

@@ -90,12 +90,12 @@ export async function DashboardContent({
         />
       </div>
 
-      <Card>
+      <Card className="gap-0 py-0">
         {page.items.length > 0 ? (
           <>
             <IpoTable items={page.items} query={query} floor={floor} />
             {page.total > page.items.length ? (
-              <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
+              <p className="border-t px-4 py-3 text-xs text-muted-foreground">
                 Showing the first {page.items.length} of {page.total} IPOs.
                 Narrow the filters to see the rest.
               </p>

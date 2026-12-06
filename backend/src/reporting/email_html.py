@@ -234,7 +234,21 @@ def build_html_summary(
     return page("Daily IPO report", preheader=preheader, header=header, rows=cards, footer=footer)
 
 
-def page(title: str, *, preheader: str, header: str, rows: str, footer: str) -> str:
+GMP_DISCLAIMER = (
+    "Grey-market premium is unofficial and can change at any time. This is for personal "
+    "research, not investment advice."
+)
+
+
+def page(
+    title: str,
+    *,
+    preheader: str,
+    header: str,
+    rows: str,
+    footer: str,
+    disclaimer: str = GMP_DISCLAIMER,
+) -> str:
     """Wrap pre-escaped ``header``/``rows``/``footer`` HTML in the email frame.
 
     ``rows`` is a run of ``<tr>`` elements; the disclaimer is always appended.
@@ -260,8 +274,7 @@ def page(title: str, *, preheader: str, header: str, rows: str, footer: str) -> 
 <tr><td style="padding:18px 24px;border-top:1px solid {_BORDER};background:#FCFCFD;
  border-radius:0 0 12px 12px;font-size:12px;line-height:1.5;color:{_MUTED};">
 {footer}<br>
-Grey-market premium is unofficial and can change at any time. This is for personal
-research, not investment advice.
+{disclaimer}
 </td></tr>
 </table>
 </td></tr>

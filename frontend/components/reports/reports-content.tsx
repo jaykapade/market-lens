@@ -1,5 +1,8 @@
 import { ApiUnavailable } from "@/components/dashboard/api-unavailable";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Download } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ApiError, api } from "@/lib/api";
 import { formatDateTime, formatFileSize } from "@/lib/format";
@@ -29,15 +32,16 @@ export async function ReportsContent() {
 
   return (
     <Card>
-      <CardHeader
-        title="Generated reports"
-        description={`${reports.length} PDF report${reports.length === 1 ? "" : "s"} · newest first`}
-      />
-      <ul className="divide-y divide-border">
+      <CardHeader>
+        <CardTitle>Generated reports</CardTitle>
+        <CardDescription>{`${reports.length} PDF report${reports.length === 1 ? "" : "s"} · newest first`}</CardDescription>
+      </CardHeader>
+      <CardContent className="px-0">
+      <ul className="divide-y border-t">
         {reports.map((report) => (
           <li
             key={report.filename}
-            className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
               <p className="truncate font-mono text-sm font-medium">
@@ -48,15 +52,15 @@ export async function ReportsContent() {
                 {formatDateTime(report.modified_at)}
               </p>
             </div>
-            <a
-              href={api.reportDownloadUrl(report.filename)}
-              className="inline-flex h-9 shrink-0 items-center rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-muted"
-            >
-              Download PDF
-            </a>
+            <Button asChild variant="outline" size="sm" className="shrink-0">
+              <a href={api.reportDownloadUrl(report.filename)}>
+                <Download /> Download PDF
+              </a>
+            </Button>
           </li>
         ))}
       </ul>
+      </CardContent>
     </Card>
   );
 }
