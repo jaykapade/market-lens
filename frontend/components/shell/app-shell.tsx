@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AiStatus } from "@/components/shell/ai-status";
 import { SiteNav, SiteNavFallback } from "@/components/shell/site-nav";
 import { DailyEmail } from "@/components/shell/daily-email";
+import { Logo } from "@/components/shell/logo";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { UserMenu } from "@/components/shell/user-menu";
 
@@ -13,9 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
-              IC
-            </span>
+            <Logo />
             <span className="text-sm font-semibold tracking-tight">Market Lens</span>
           </Link>
           <Suspense fallback={<SiteNavFallback />}>

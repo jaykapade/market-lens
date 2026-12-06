@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+import { Logo } from "./logo";
 import { NAV_LINKS } from "./nav-links";
 
 function isActive(pathname: string | null, href: string): boolean {
@@ -58,7 +59,10 @@ export function SiteNav() {
         </SheetTrigger>
         <SheetContent side="left" className="w-64">
           <SheetHeader>
-            <SheetTitle>Market Lens</SheetTitle>
+            <SheetTitle className="flex items-center gap-2">
+              <Logo className="size-6" />
+              Market Lens
+            </SheetTitle>
           </SheetHeader>
           <nav aria-label="Main" className="flex flex-col gap-1 px-4">
             <NavItems pathname={pathname} vertical onNavigate={() => setOpen(false)} />
